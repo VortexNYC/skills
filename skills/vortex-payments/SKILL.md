@@ -1,63 +1,92 @@
 ---
 name: vortex-payments
-description: Navigate the Vortex Payments docs — guides, SDK pages, and the OpenAPI reference — for payments, billing, checkout, receipts, and webhooks. Use when a task touches the Vortex Payments API, SDKs, webhooks, or merchant onboarding, or when you need the current docs URL for a Vortex Payments topic.
+description: 3-tier entrypoint for Vortex Payments — pick the right CLI, Remote MCP, or webhook-first integration path, navigate docs and OpenAPI reference, and load focused sub-skills for onboarding, integration, Stripe migration, and go-live.
 ---
 
-# Vortex Payments docs
+# Vortex Payments
 
-Vortex Payments is the public product boundary for US merchants on Vortex-owned payment infrastructure: a `/v1` REST API at `https://api.vortex.nyc`, generated TypeScript/Python/Go SDKs, hosted checkout and pay links, and outbound webhooks. The docs are built to be read by agents: every page is served as Markdown and indexed in `llms.txt`.
+Vortex Payments is the `/v1` PayFac payments, billing, tax, and settlements API for US merchants (`https://api.vortex.nyc`, sandbox `https://api.sandbox.vortex.nyc`). Keys carry their environment (`vp_test_...` for sandbox, `vp_live_...` for production).
+
+## 3-tier agent decision tree
+
+Pick the tier that matches how you run:
+
+1. **Tier 1 — Coding agents (Claude Code, Cursor, Codex, Antigravity, local terminals):** Use `@vortex-api/cli`.
+   - `vortex agent setup` (`npx @vortex-api/cli agent setup`; flags: `--status`, `--dry-run`, `--force`) — detects installed coding agents, wires Remote MCP, and installs Vortex skills.
+   - `vortex onboard --save-draft` / `vortex onboard --submit --from-file -` — headless onboarding pre-fill or stdin vault submit with `missingFields` split into `agentFillable` vs `sensitivePii`.
+   - `vortex search <query>`, `vortex schema <operationId>`, `vortex api <operationId> [flags]` — discover and call every OpenAPI operation (`--dry-run` works on any command).
+
+2. **Tier 2 — Chat agents (ChatGPT, Claude, Gemini):** Connect Remote MCP `https://mcp.vortex.nyc` (sandbox: `https://mcp.sandbox.vortex.nyc`) with OAuth 2.1 browser consent.
+   - Native MCP Prompts: `onboard-merchant`, `accept-first-payment`, `go-live`.
+   - `onboard_merchant` tool — creates/pre-fills a merchant draft and returns the `missingFields` split plus a 1-click hosted link for sensitive PII only.
+   - Code Mode `search` + `execute` — `codemode.request(...)` executes on the host so credentials never enter the sandbox.
+   - Public zero-auth tools: `docs`, `search`, `compareRates`, `suggestMccCodes`.
+
+3. **Tier 3 — Deployed / autonomous bots (Grok Bot, OpenClaw, server workers):** Connect Remote MCP `https://mcp.vortex.nyc` with `Authorization: Bearer vp_live_...` (sandbox: `https://mcp.sandbox.vortex.nyc` with `vp_test_...`) + webhook subscriptions — **zero polling**.
+   - Subscribe to `merchant_account.updated`, `onboarding.*`, `sale.*`, `invoice.*`, and `payment_intent.*`.
+   - Verify `Vortex-Signature` on the raw body and re-read canonical state (`GET /v1/sales/:saleId`, `GET /v1/merchant-accounts/{merchantAccountId}/state`) on each notification.
+
+## Modular skills pack
+
+Install all skills or pick one with `npx skills add VortexNYC/skills` (source: `https://github.com/VortexNYC/skills`):
+
+| Skill                        | Use when                                                                |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| `vortex-payments`            | Choosing a tier, navigating docs/OpenAPI, core conventions              |
+| `vortex-onboard`             | Pre-filling merchant drafts, stdin vault submit, or hosted PII link     |
+| `vortex-integrate`           | Checkout, payment intents, billing, Sale checks, webhooks, idempotency  |
+| `vortex-migrate-from-stripe` | Mapping Stripe concepts/SDK calls and running `compareRates`            |
+| `vortex-go-live`             | Sandbox → production promotion, live webhooks, $1 charge + refund proof |
+
+Install a single skill: `npx skills add VortexNYC/skills --skill <name>`.
 
 ## Reading the docs
 
-- Index: https://docs.vortex.nyc/llms.txt — every page, one line each.
-- Any page as Markdown: append `.md` to its URL. The home page is https://docs.vortex.nyc/index.md.
-- Docs MCP (read, public, no key): https://docs.vortex.nyc/mcp — tools `search_docs`, `get_page`, `list_pages`, `get_navigation`.
-- API MCP (operate, needs a bearer key): https://api.vortex.nyc/mcp — typed tools for the merchant API; every call is a real authenticated API call. Authenticate with a `vp_test_...` or `vp_live_...` key; the key carries its environment, so a sandbox key cannot touch production. Never paste a real key into prompts, files, tickets, logs, or committed examples — use `vp_test_...` placeholders.
+- Index: `https://docs.vortex.nyc/llms.txt` — every page, one line each.
+- Markdown mirror: append `.md` to any docs URL (home: `https://docs.vortex.nyc/index.md`).
+- Docs MCP (read, public, no key): `https://docs.vortex.nyc/mcp` — `search_docs`, `get_page`, `list_pages`, `get_navigation`.
+- API MCP (operate, OAuth 2.1 or `vp_test_`/`vp_live_` bearer key): `https://mcp.vortex.nyc` (alias `https://api.vortex.nyc/mcp`). Sandbox: `https://mcp.sandbox.vortex.nyc` (alias `https://api.sandbox.vortex.nyc/mcp`).
 
 ## Workflow
 
-1. Fetch `llms.txt` and pick the page for the task. Do not guess URLs.
+1. Fetch `https://docs.vortex.nyc/llms.txt` and pick the page for the task — do not guess URLs.
 2. Fetch that page's `.md` mirror and work from it.
-3. For a specific endpoint, go to the reference page for that operation — it carries runnable curl/TypeScript/Python samples.
-4. If a call fails, the error envelope's `docsUrl` links back to the relevant docs section.
+3. For an exact endpoint contract, open `/reference/<group>/<operation>.md` or run `vortex schema <operationId>` / MCP `search`.
+4. If a call fails, follow `docsUrl` in the error envelope and keep `requestId`.
 
 ## Navigation map
 
 Start here:
 
-- [Quickstart](https://docs.vortex.nyc/guides/quickstart.md): sign up, create an organization, add a merchant, onboard.
+- [Quickstart](https://docs.vortex.nyc/guides/quickstart.md): sign up, create an org, add a merchant, onboard.
 - [Authentication](https://docs.vortex.nyc/guides/authentication.md): bearer API keys and hosted checkout tokens.
-- [Sandbox & environments](https://docs.vortex.nyc/guides/sandbox.md): the key carries the environment — `vp_test_` is sandbox-only.
-- [SDK quickstart](https://docs.vortex.nyc/sdk/quickstart.md): first merchant + onboarding-link call in TypeScript, Python, or Go.
+- [Sandbox & environments](https://docs.vortex.nyc/guides/sandbox.md): environment-bound `vp_test_` / `vp_live_` keys.
+- [SDK quickstart](https://docs.vortex.nyc/sdk/quickstart.md): TypeScript (`@vortex-api/vortex/2026-09`), Python (`vortex-sdk`), Go (`github.com/vortexnyc/vortex-go`).
 
 Guides (`/guides/<name>.md`):
 
-- `merchant-onboarding` — underwriting data, requirements, approval states.
-- `migrate-to-vortex` / `migrate-away` — coming from Stripe; leaving Vortex.
-- `billing` — customers, invoices, checkout, money amounts.
+- `merchant-onboarding` — data ownership split, requirements, approval states.
+- `agent-provisioning` — anonymous `POST /v1/signup` → human claim → `promoteMerchantToLive`.
+- `agent-payments` — server-to-server merchant-key payments (hosted card pages are human-only).
+- `accept-a-payment`, `checkout-sessions`, `billing`, `subscriptions`, `refunds-and-disputes`.
 - `document-executed-billing` — quote → order form → clickwrap acceptance → invoice/subscription.
-- `agent-provisioning` — zero-to-claimed agent provisioning (`POST /v1/signup` → human claim → `getOrgProvisioningStatus` → `promoteMerchantToLive`), capability matrix, and abuse controls.
-- `agent-payments` — server-to-server merchant-key payments for AI agents; hosted card pages are human-only.
-- `agents` — MCP servers, `llms.txt`, markdown mirrors in detail.
-- `webhooks` — `Vortex-Signature` verification on the raw body, delivery handling.
-- `idempotency` — `Idempotency-Key` on every mutating call; retries return the original result.
-- `errors` — the shared error envelope and `docsUrl`.
-- `sandbox`, `how-vortex-compares` — environments; PayFac vs PSP vs merchant of record.
+- `webhooks`, `webhook-events`, `idempotency`, `errors`, `go-live`.
+- `migrate-to-vortex`, `migrate-away`, `how-vortex-compares`.
+- `agents` — MCP servers, CLI setup, `llms.txt`, and markdown mirrors.
 
-SDK pages (`/sdk/<name>.md`): `quickstart`, `typescript`, `python`, `go` — install commands, dated API surface `2026-09`, retry/idempotency/pagination behavior.
-
-Reference: https://docs.vortex.nyc/reference.md — one page per public OpenAPI operation with request/response schemas and code samples; group pages under `/reference/<group>/<operation>.md`.
+Reference: `https://docs.vortex.nyc/reference.md` (one page per public OpenAPI operation with curl/TS/Python samples).
 
 ## Rules that bite
 
-- Mutating calls require `Idempotency-Key`; the SDKs generate one constant across retries.
-- Money is integer minor units; dates are ISO-8601 UTC.
-- A `vp_test_` key cannot touch production and vice versa — there is no environment flag to misconfigure.
-- For money movement from an agent, use the `/v1` API with a merchant key — do not automate the hosted card page.
+- Send `Idempotency-Key` on every mutating `/v1` call; reuse the same key on retries.
+- Money is integer minor units (cents); timestamps are ISO-8601 UTC.
+- Never paste real keys into prompts, files, logs, or committed examples — use `vp_test_...` / `vp_live_...` placeholders.
+- A `vp_test_` key cannot touch production and vice versa.
+- Never handle raw card numbers on merchant servers or automate hosted card pages — collect cards on `pay.vortex.nyc` or embedded Vortex Elements.
 
 ## Where to look
 
-- [For agents](https://docs.vortex.nyc/guides/agents.md): MCP setup snippets for Claude Code, Cursor, Codex.
-- [API reference](https://docs.vortex.nyc/reference.md): every operation, schemas, samples.
-- [llms-full.txt](https://docs.vortex.nyc/llms-full.txt): all pages in one file.
-- [agent-readability.json](https://docs.vortex.nyc/agent-readability.json): machine-readable manifest of every agent surface.
+- [For agents](https://docs.vortex.nyc/guides/agents.md): MCP setup snippets and discovery surfaces.
+- [API reference](https://docs.vortex.nyc/reference.md): every operation, schema, and sample.
+- [llms-full.txt](https://docs.vortex.nyc/llms-full.txt): all docs pages in one file.
+- [agent-readability.json](https://docs.vortex.nyc/agent-readability.json): machine-readable surface manifest.
