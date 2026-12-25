@@ -9,9 +9,9 @@ Vortex Payments is the public product boundary for US merchants on Vortex-owned 
 
 ## Reading the docs
 
-- Index: https://vortex.nyc/payments/docs/llms.txt — every page, one line each.
-- Any page as Markdown: append `.md` to its URL. The home page is https://vortex.nyc/payments/docs/index.md.
-- Docs MCP (read, public, no key): https://vortex.nyc/payments/docs/mcp — tools `search_docs`, `get_page`, `list_pages`, `get_navigation`.
+- Index: https://docs.vortex.nyc/llms.txt — every page, one line each.
+- Any page as Markdown: append `.md` to its URL. The home page is https://docs.vortex.nyc/index.md.
+- Docs MCP (read, public, no key): https://docs.vortex.nyc/mcp — tools `search_docs`, `get_page`, `list_pages`, `get_navigation`.
 - API MCP (operate, needs a bearer key): https://api.vortex.nyc/mcp — typed tools for the merchant API; every call is a real authenticated API call. Authenticate with a `vp_test_...` or `vp_live_...` key; the key carries its environment, so a sandbox key cannot touch production. Never paste a real key into prompts, files, tickets, logs, or committed examples — use `vp_test_...` placeholders.
 
 ## Workflow
@@ -25,10 +25,10 @@ Vortex Payments is the public product boundary for US merchants on Vortex-owned 
 
 Start here:
 
-- [Quickstart](https://vortex.nyc/payments/docs/guides/quickstart.md): sign up, create an organization, add a merchant, onboard.
-- [Authentication](https://vortex.nyc/payments/docs/guides/authentication.md): bearer API keys and hosted checkout tokens.
-- [Sandbox & environments](https://vortex.nyc/payments/docs/guides/sandbox.md): the key carries the environment — `vp_test_` is sandbox-only.
-- [SDK quickstart](https://vortex.nyc/payments/docs/sdk/quickstart.md): first merchant + onboarding-link call in TypeScript, Python, or Go.
+- [Quickstart](https://docs.vortex.nyc/guides/quickstart.md): sign up, create an organization, add a merchant, onboard.
+- [Authentication](https://docs.vortex.nyc/guides/authentication.md): bearer API keys and hosted checkout tokens.
+- [Sandbox & environments](https://docs.vortex.nyc/guides/sandbox.md): the key carries the environment — `vp_test_` is sandbox-only.
+- [SDK quickstart](https://docs.vortex.nyc/sdk/quickstart.md): first merchant + onboarding-link call in TypeScript, Python, or Go.
 
 Guides (`/guides/<name>.md`):
 
@@ -46,7 +46,7 @@ Guides (`/guides/<name>.md`):
 
 SDK pages (`/sdk/<name>.md`): `quickstart`, `typescript`, `python`, `go` — install commands, dated API surface `2026-09`, retry/idempotency/pagination behavior.
 
-Reference: https://vortex.nyc/payments/docs/reference.md — one page per public OpenAPI operation with request/response schemas and code samples; group pages under `/reference/<group>/<operation>.md`.
+Reference: https://docs.vortex.nyc/reference.md — one page per public OpenAPI operation with request/response schemas and code samples; group pages under `/reference/<group>/<operation>.md`.
 
 ## Rules that bite
 
@@ -57,7 +57,7 @@ Reference: https://vortex.nyc/payments/docs/reference.md — one page per public
 
 ## Where to look
 
-- [For agents](https://vortex.nyc/payments/docs/guides/agents.md): MCP setup snippets for Claude Code, Cursor, Codex.
-- [API reference](https://vortex.nyc/payments/docs/reference.md): every operation, schemas, samples.
-- [llms-full.txt](https://vortex.nyc/payments/docs/llms-full.txt): all pages in one file.
-- [agent-readability.json](https://vortex.nyc/payments/docs/agent-readability.json): machine-readable manifest of every agent surface.
+- [For agents](https://docs.vortex.nyc/guides/agents.md): MCP setup snippets for Claude Code, Cursor, Codex.
+- [API reference](https://docs.vortex.nyc/reference.md): every operation, schemas, samples.
+- [llms-full.txt](https://docs.vortex.nyc/llms-full.txt): all pages in one file.
+- [agent-readability.json](https://docs.vortex.nyc/agent-readability.json): machine-readable manifest of every agent surface.
