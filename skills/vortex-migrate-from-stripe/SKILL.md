@@ -24,7 +24,17 @@ curl -sS -X POST "https://api.vortex.nyc/v1/compare" \
 
 Optional override: pass `"currentRate": { "basisPoints": 290, "fixedFeeCents": 30 }` to compare against your negotiated effective rate.
 
-## 2. Concept & SDK mapping
+## 2. Import catalog, coupons, customers & subscriptions with a read-only `rk_*` key
+
+Create a read-only Restricted Key (`rk_live_*` or `rk_test_*`) at [https://dashboard.stripe.com/apikeys/create](https://dashboard.stripe.com/apikeys/create) with **Read** permissions for Products, Prices, Coupons, Customers, and Subscriptions. Full secret keys (`sk_*`) are rejected.
+
+- **API:** `POST /v1/migrations/stripe/import` with `{ stripeKey: "rk_...", merchantAccountId: "ma_...", dryRun: true }`
+- **CLI:** `vortex migrate stripe --stripe-key rk_... --dry-run --merchant-account-id ma_...` (drop `--dry-run` to apply)
+- **MCP:** `import_stripe_account` (requires auth; supports `dryRun: true`)
+
+Every run returns a `parityReport` with per-resource counts, loud `primitiveGaps` (metered/tiered prices, repeating/forever coupons, `past_due` subscriptions, unsupported currencies), and estimated monthly fee savings vs. Stripe (`2.9% + 30¢` + `0.7%` Billing + `0.5%` Tax). Re-runs are idempotent and produce zero duplicates.
+
+## 3. Concept & SDK mapping
 
 | Stripe                                 | Vortex Payments                                                                       |
 | -------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -43,7 +53,7 @@ Optional override: pass `"currentRate": { "basisPoints": 290, "fixedFeeCents": 3
 
 All money amounts remain integer minor units (cents).
 
-## 3. Incremental cutover order
+## 4. Incremental cutover order
 
 1. **Stand up sandbox (`vp_test_...`).** Use `https://api.sandbox.vortex.nyc` or `npx @vortex-api/cli signup`.
 2. **Mirror catalog.** Create matching products and prices on `/v1/products` and `/v1/prices`, then verify by listing.
