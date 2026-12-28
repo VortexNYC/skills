@@ -30,13 +30,14 @@ Pick the tier that matches how you run:
 
 Install all skills or pick one with `npx skills add VortexNYC/skills` (source: `https://github.com/VortexNYC/skills`):
 
-| Skill                        | Use when                                                                |
-| ---------------------------- | ----------------------------------------------------------------------- |
-| `vortex-payments`            | Choosing a tier, navigating docs/OpenAPI, core conventions              |
-| `vortex-onboard`             | Pre-filling merchant drafts, stdin vault submit, or hosted PII link     |
-| `vortex-integrate`           | Checkout, payment intents, billing, Sale checks, webhooks, idempotency  |
-| `vortex-migrate-from-stripe` | Mapping Stripe concepts/SDK calls and running `compareRates`            |
-| `vortex-go-live`             | Sandbox → production promotion, live webhooks, $1 charge + refund proof |
+| Skill                        | Use when                                                                                                |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `vortex-payments`            | Choosing a tier, navigating docs/OpenAPI, core conventions                                              |
+| `vortex-onboard`             | Pre-filling merchant drafts, stdin vault submit, or hosted PII link                                     |
+| `vortex-integrate`           | Checkout, payment intents, billing, Sale checks, webhooks, idempotency                                  |
+| `vortex-migrate`             | Multi-provider migration scanner & playbooks (Lemon Squeezy, Stripe, Polar, Paddle, Chargebee, +8 more) |
+| `vortex-migrate-from-stripe` | Mapping Stripe concepts/SDK calls, Shadow Webhook Mirror, PCI vault cutover, and `compareRates`         |
+| `vortex-go-live`             | Sandbox → production promotion, live webhooks, $1 charge + refund proof                                 |
 
 Install a single skill: `npx skills add VortexNYC/skills --skill <name>`.
 
@@ -71,7 +72,7 @@ Guides (`/guides/<name>.md`):
 - `accept-a-payment`, `checkout-sessions`, `billing`, `subscriptions`, `refunds-and-disputes`.
 - `document-executed-billing` — quote → order form → clickwrap acceptance → invoice/subscription.
 - `webhooks`, `webhook-events`, `idempotency`, `errors`, `go-live`.
-- `migrate-to-vortex`, `migrate-away`, `how-vortex-compares`.
+- `migrate-to-vortex`, `migrate-from-lemon-squeezy`, `migrate-from-stripe`, `migrate-from-polar`, `migrate-from-paddle`, `migrate-from-chargebee`, `migrate-away`, `how-vortex-compares`.
 - `agents` — MCP servers, CLI setup, `llms.txt`, and markdown mirrors.
 
 Reference: `https://docs.vortex.nyc/reference.md` (one page per public OpenAPI operation with curl/TS/Python samples).
