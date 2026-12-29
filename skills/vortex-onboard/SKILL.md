@@ -31,7 +31,7 @@ Pre-fill the draft first, inspect `missingFields`, then pipe the complete payloa
 
 ```bash
 # 1. Create or update draft and return readiness split + onboardingUrl
-cat <<'EOF' | npx @vortex-api/cli onboard --save-draft --from-file -
+cat <<'EOF' | pnpm dlx @vortex-api/cli onboard --save-draft --from-file -
 {
   "name": "Acme LLC",
   "url": "https://acme.example",
@@ -42,7 +42,7 @@ EOF
 
 # 2. Submit complete underwriting payload straight from a vault via stdin
 op read "op://Agents/Acme-Underwriting/payload.json" \
-  | npx @vortex-api/cli onboard --submit --from-file - --merchant-account-id ma_...
+  | pnpm dlx @vortex-api/cli onboard --submit --from-file - --merchant-account-id ma_...
 ```
 
 Always pass `--merchant-account-id ma_...` on follow-up calls so iterative `save-draft` → `submit` reuses the existing draft merchant.

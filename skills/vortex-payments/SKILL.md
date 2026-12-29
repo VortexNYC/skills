@@ -12,7 +12,7 @@ Vortex Payments is the `/v1` PayFac payments, billing, tax, and settlements API 
 Pick the tier that matches how you run:
 
 1. **Tier 1 — Coding agents (Claude Code, Cursor, Codex, Antigravity, local terminals):** Use `@vortex-api/cli`.
-   - `vortex agent setup` (`npx @vortex-api/cli agent setup`; flags: `--status`, `--dry-run`, `--force`) — detects installed coding agents, wires Remote MCP, and installs Vortex skills.
+   - `vortex agent setup` (`pnpm dlx @vortex-api/cli agent setup`; flags: `--status`, `--dry-run`, `--force`) — detects installed coding agents, wires Remote MCP, and installs Vortex skills.
    - `vortex onboard --save-draft` / `vortex onboard --submit --from-file -` — headless onboarding pre-fill or stdin vault submit with `missingFields` split into `agentFillable` vs `sensitivePii`.
    - `vortex search <query>`, `vortex schema <operationId>`, `vortex api <operationId> [flags]` — discover and call every OpenAPI operation (`--dry-run` works on any command).
 
@@ -28,7 +28,7 @@ Pick the tier that matches how you run:
 
 ## Modular skills pack
 
-Install all skills or pick one with `npx skills add VortexNYC/skills` (source: `https://github.com/VortexNYC/skills`):
+Install all skills or pick one with `pnpm dlx skills add VortexNYC/skills` (source: `https://github.com/VortexNYC/skills`):
 
 | Skill                        | Use when                                                                                                |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -39,7 +39,7 @@ Install all skills or pick one with `npx skills add VortexNYC/skills` (source: `
 | `vortex-migrate-from-stripe` | Mapping Stripe concepts/SDK calls, Shadow Webhook Mirror, PCI vault cutover, and `compareRates`         |
 | `vortex-go-live`             | Sandbox → production promotion, live webhooks, $1 charge + refund proof                                 |
 
-Install a single skill: `npx skills add VortexNYC/skills --skill <name>`.
+Install a single skill: `pnpm dlx skills add VortexNYC/skills --skill <name>`.
 
 ## Reading the docs
 

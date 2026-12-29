@@ -12,7 +12,7 @@ Build and verify in sandbox (`vp_test_...` → `https://api.sandbox.vortex.nyc`)
 - TypeScript: `pnpm add @vortex-api/vortex` (import dated surface `@vortex-api/vortex/2026-09`)
 - Python: `pip install vortex-sdk`
 - Go: `go get github.com/vortexnyc/vortex-go`
-- Scaffold webhook adapter: `npx @vortex-api/cli quickstart init --target-dir . --adapter next|express|worker`
+- Scaffold webhook adapter: `pnpm dlx @vortex-api/cli quickstart init --target-dir . --adapter next|express|worker`
 - Discover any endpoint: `vortex search <query>` → `vortex schema <operationId>` → `vortex api <operationId> --dry-run`
 
 ## 2. Core API conventions

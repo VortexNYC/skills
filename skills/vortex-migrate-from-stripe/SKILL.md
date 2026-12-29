@@ -55,14 +55,14 @@ All money amounts remain integer minor units (cents).
 
 ## 4. Scan repo, Shadow Webhook Mirror, PCI vault cutover & Better Auth swap
 
-- **Repo scanner & living plan:** Run `npx @vortex-api/cli migrate scan . --json --output migration-plan.json` (detects all 13 supported providers: `stripe`, `lemon_squeezy`, `polar`, `paddle`, `chargebee`, `orb`, `metronome`, `sequence`, `square`, `braintree`, `recurly`, `paypal`, `lago`). Fetch the synced GitHub living plan with `npx @vortex-api/cli migrate plan --format markdown` or MCP resource `vortex://migration/plan`.
+- **Repo scanner & living plan:** Run `pnpm dlx @vortex-api/cli migrate scan . --json --output migration-plan.json` (detects all 13 supported providers: `stripe`, `lemon_squeezy`, `polar`, `paddle`, `chargebee`, `orb`, `metronome`, `sequence`, `square`, `braintree`, `recurly`, `paypal`, `lago`). Fetch the synced GitHub living plan with `pnpm dlx @vortex-api/cli migrate plan --format markdown` or MCP resource `vortex://migration/plan`.
 - **Shadow Webhook Mirror (zero-charge live parity):** Call `POST /v1/migrations/stripe/shadow` (`configureStripeShadowWebhook`) to mint an encrypted `whsec_...` secret and `/webhooks/stripe-shadow/{merchantAccountId}` URL, then verify parity via `GET /v1/migrations/stripe/shadow/status` (`getStripeShadowStatus`) confirming `processorChargesInitiated: 0` and `parityMismatchCount: 0`.
-- **PCI Level 1 PAN vault cutover:** Run `npx @vortex-api/cli migrate stripe checklist --merchant-account-id ma_demo` (~10 business day Stripe export SLA; exports `card`, `us_bank_account`, `sepa_debit`, `apple_pay`, `google_pay`; flags unexportable Stripe `link` for re-capture). Apply the mapping file with `npx @vortex-api/cli migrate stripe import-vault-mapping --file mapping.csv --merchant-account-id ma_demo --apply --send-link-recapture-emails` (`POST /v1/migrations/stripe/import-vault-mapping`).
+- **PCI Level 1 PAN vault cutover:** Run `pnpm dlx @vortex-api/cli migrate stripe checklist --merchant-account-id ma_demo` (~10 business day Stripe export SLA; exports `card`, `us_bank_account`, `sepa_debit`, `apple_pay`, `google_pay`; flags unexportable Stripe `link` for re-capture). Apply the mapping file with `pnpm dlx @vortex-api/cli migrate stripe import-vault-mapping --file mapping.csv --merchant-account-id ma_demo --apply --send-link-recapture-emails` (`POST /v1/migrations/stripe/import-vault-mapping`).
 - **1-line `@vortex-api/better-auth` swap:** Replace `stripe()` from `@better-auth/stripe` with `vortex()` from `@vortex-api/better-auth`. Existing `stripeCustomerId` columns stay untouched and `vortexCustomerId` backfills automatically on first lookup.
 
 ## 5. Incremental cutover order
 
-1. **Stand up sandbox (`vp_test_...`).** Use `https://api.sandbox.vortex.nyc` or `npx @vortex-api/cli signup`.
+1. **Stand up sandbox (`vp_test_...`).** Use `https://api.sandbox.vortex.nyc` or `pnpm dlx @vortex-api/cli signup`.
 2. **Mirror catalog.** Create matching products and prices on `/v1/products` and `/v1/prices`, then verify by listing.
 3. **Upsert customers with existing Stripe IDs.** `PUT /v1/customers` accepts your existing identifier so no ID-mapping table is required.
 4. **Run webhooks in parallel.** Register the Shadow Webhook Mirror (and your own Vortex webhook endpoint); verify `Vortex-Signature` and confirm parity on `sale.*`, `invoice.*`, and `payment_intent.*`.

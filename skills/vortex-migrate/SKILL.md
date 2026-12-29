@@ -12,7 +12,7 @@ Use this skill when migrating an existing payments or billing integration onto V
 Run the published CLI scanner against the target repo or monorepo:
 
 ```bash
-npx @vortex-api/cli migrate scan . --json --output migration-plan.json
+pnpm dlx @vortex-api/cli migrate scan . --json --output migration-plan.json
 ```
 
 Supported providers detected by `vortex migrate scan`:
@@ -23,7 +23,7 @@ Supported providers detected by `vortex migrate scan`:
 If the GitHub Migration App is linked, fetch the synced living plan (also available via MCP resource `vortex://migration/plan`):
 
 ```bash
-npx @vortex-api/cli migrate plan --format markdown
+pnpm dlx @vortex-api/cli migrate plan --format markdown
 ```
 
 ## 2. Estimate fee savings with `compareRates`
@@ -68,10 +68,10 @@ Pass `"currentRate": { "basisPoints": 500, "fixedFeeCents": 50 }` for Lemon Sque
 
 ```bash
 # General catalog & subscriptions check
-npx @vortex-api/cli billing catalog get --merchant-account-id ma_demo && npx @vortex-api/cli billing subscriptions list
+pnpm dlx @vortex-api/cli billing catalog get --merchant-account-id ma_demo && pnpm dlx @vortex-api/cli billing subscriptions list
 
 # Stripe shadow mirror + vault readiness
-npx @vortex-api/cli api getStripeShadowStatus --merchant-account-id ma_demo && npx @vortex-api/cli migrate stripe checklist --json
+pnpm dlx @vortex-api/cli api getStripeShadowStatus --merchant-account-id ma_demo && pnpm dlx @vortex-api/cli migrate stripe checklist --json
 ```
 
 ## References
