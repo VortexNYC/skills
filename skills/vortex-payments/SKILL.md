@@ -83,7 +83,7 @@ Reference: `https://docs.vortex.nyc/reference.md` (one page per public OpenAPI o
 - Money is integer minor units (cents); timestamps are ISO-8601 UTC.
 - Never paste real keys into prompts, files, logs, or committed examples — use `vp_test_...` / `vp_live_...` placeholders.
 - A `vp_test_` key cannot touch production and vice versa.
-- Never handle raw card numbers on merchant servers or automate hosted card pages — collect cards on `pay.vortex.nyc` or embedded Vortex Elements.
+- Never handle raw card numbers or network token DPANs on merchant servers or automate hosted card pages — collect cards on `pay.vortex.nyc` or embedded Vortex Elements (`js.vortex.nyc`) to stay inside **PCI DSS SAQ-A** scope. Vaulted cards include automatic **Account Updater** (`payment_method.automatically_updated`, `lastUpdatedByAccountUpdaterAt`) and **Network Tokenization** (`networkTokenStatus`).
 
 ## Where to look
 

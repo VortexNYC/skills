@@ -20,7 +20,8 @@ Build and verify in sandbox (`vp_test_...` → `https://api.sandbox.vortex.nyc`)
 - **Idempotency:** Send `Idempotency-Key` on every mutating request (`POST`, `PUT`, `PATCH`, `DELETE`). Reuse the same key when retrying the same logical write.
 - **Money & time:** Integer minor units (cents for `USD`). Timestamps are ISO-8601 UTC.
 - **Pagination:** Keyset pagination with `?limit=` (max 100) and `?cursor=` from `nextCursor`.
-- **PCI boundary:** Never send raw card numbers through merchant servers. Collect cards on `pay.vortex.nyc` hosted checkout or embedded `vortex.js` / `<VortexPaymentElement>`.
+- **PCI SAQ-A boundary:** Merchants using hosted checkout (`pay.vortex.nyc`) or embedded `vortex.js` / `<VortexPaymentElement>` (`js.vortex.nyc`) stay in minimal **PCI DSS SAQ-A** scope. Raw PANs, CVVs, and network token DPANs never enter merchant servers, browser DOM, API responses, or webhooks — only safe metadata (`last4`, `expiryMonth`, `expiryYear`, `networkTokenStatus`, `lastUpdatedByAccountUpdaterAt`).
+- **Retention primitives:** Vaulted cards are automatically enrolled in **Account Updater** and track **Network Tokenization** via `networkTokenStatus` (`active`, `suspended`, `deleted`, `inactive`, `not_enrolled`). Subscribe to `payment_method.automatically_updated` to react to silent card refreshes (previous vs. new `last4`/`expiryMonth`/`expiryYear` and `lastUpdatedByAccountUpdaterAt`) with zero customer re-entry.
 
 ## 3. Checkout, charges, and billing
 
@@ -127,6 +128,7 @@ For localhost tests, sign synthetic payloads with `generateVortexWebhookTestHead
 ## References
 
 - [Accept a payment](https://docs.vortex.nyc/guides/accept-a-payment.md)
+- [Customers & payment methods](https://docs.vortex.nyc/guides/customers-and-payment-methods.md) (Account Updater, Network Tokenization & PCI SAQ-A)
 - [Checkout sessions](https://docs.vortex.nyc/guides/checkout-sessions.md)
 - [Webhooks](https://docs.vortex.nyc/guides/webhooks.md) & [Webhook events](https://docs.vortex.nyc/guides/webhook-events.md)
 - [Idempotency](https://docs.vortex.nyc/guides/idempotency.md)
